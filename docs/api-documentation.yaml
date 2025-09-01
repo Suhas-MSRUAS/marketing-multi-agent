@@ -1,0 +1,786 @@
+openapi: 3.0.3
+info:
+  title: Marketing Multi-Agent System API
+  description: |
+    A sophisticated AI-driven marketing system with multiple specialized agents
+    collaborating to optimize lead management, campaign execution, and customer engagement.
+    
+    ## Features
+    - **Lead Triage Agent**: Intelligent lead classification and scoring
+    - **Engagement Agent**: Personalized outreach and nurturing campaigns  
+    - **Campaign Optimization Agent**: Performance monitoring and optimization
+    - **Adaptive Memory System**: Context-aware memory across all interactions
+    - **Real-time Communication**: WebSocket and HTTP transport layers
+    
+    ## Authentication
+    The API uses JWT bearer tokens for authentication. Include the token in the
+    Authorization header: `Authorization: Bearer <token>`
+    
+  version: 1.0.0
+  contact:
+    name: Marketing Multi-Agent System
+    email: support@example.com
+  license:
+    name: MIT
+    url: https://opensource.org/licenses/MIT
+
+servers:
+  - url: http://localhost:8000
+    description: Development server
+  - url: https://api.marketing-system.example.com
+    description: Production server
+
+security:
+  - BearerAuth: []
+
+tags:
+  - name: System
+    description: System health and management operations
+  - name: Lead Triage
+    description: Lead classification and scoring operations
+  - name: Engagement
+    description: Lead engagement and outreach operations
+  - name: Campaign Optimization
+    description: Campaign performance and optimization operations
+  - name: JSON-RPC
+    description: JSON-RPC 2.0 endpoints for agent communication
+
+paths:
+  # System Endpoints
+  /health:
+    get:
+      tags: [System]
+      summary: Basic health check
+      description: Returns basic system health status
+      security: []
+      responses:
+        '200':
+          description: System is healthy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthStatus'
+              example:
+                status: healthy
+                timestamp: "2025-09-01T10:00:00Z"
+                version: "1.0.0"
+
+  /health/detailed:
+    get:
+      tags: [System]
+      summary: Detailed health check
+      description: Returns detailed system health with metrics
+      responses:
+        '200':
+          description: Detailed system status
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DetailedHealthStatus'
+
+  /system/stats:
+    get:
+      tags: [System]
+      summary: System statistics
+      description: Get system performance and usage statistics
+      responses:
+        '200':
+          description: System statistics
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemStats'
+
+  /system/handoff:
+    post:
+      tags: [System]
+      summary: Initiate agent handoff
+      description: Transfer a lead from one agent to another
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HandoffRequest'
+      responses:
+        '200':
+          description: Handoff initiated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HandoffResponse'
+        '400':
+          description: Invalid handoff request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  # Lead Triage Agent Endpoints
+  /agents/triage/triage_lead:
+    post:
+      tags: [Lead Triage]
+      summary: Triage a single lead
+      description: Classify and score a lead for prioritization
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                lead_id:
+                  type: string
+                  description: Unique identifier for the lead
+                  example: "lead_12345"
+              required: [lead_id]
+      responses:
+        '200':
+          description: Lead triage completed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TriageResult'
+        '400':
+          description: Invalid request or lead not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /agents/triage/classify_leads:
+    post:
+      tags: [Lead Triage]
+      summary: Classify multiple leads
+      description: Batch classify and score multiple leads
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                lead_ids:
+                  type: array
+                  items:
+                    type: string
+                  description: List of lead IDs to classify
+                  example: ["lead_12345", "lead_67890"]
+              required: [lead_ids]
+      responses:
+        '200':
+          description: Batch classification completed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BatchTriageResult'
+
+  /agents/triage/retrain_model:
+    post:
+      tags: [Lead Triage]
+      summary: Retrain classification model
+      description: Update the ML model with recent data
+      responses:
+        '200':
+          description: Model retrained successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: "model_retrained"
+                  training_samples:
+                    type: integer
+                    example: 150
+                  successful_patterns:
+                    type: integer
+                    example: 12
+
+  # Engagement Agent Endpoints  
+  /agents/engagement/engage_lead:
+    post:
+      tags: [Engagement]
+      summary: Start engagement sequence
+      description: Begin personalized outreach for a lead
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                lead_id:
+                  type: string
+                  description: Lead to engage
+                  example: "lead_12345"
+              required: [lead_id]
+      responses:
+        '200':
+          description: Engagement sequence started
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EngagementResult'
+
+  /agents/engagement/send_outreach:
+    post:
+      tags: [Engagement]
+      summary: Send outreach message
+      description: Send a personalized message to a lead
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OutreachRequest'
+      responses:
+        '200':
+          description: Message sent successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OutreachResponse'
+
+  /agents/engagement/handle_response:
+    post:
+      tags: [Engagement]
+      summary: Handle lead response
+      description: Process a response from a lead
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResponseHandleRequest'
+      responses:
+        '200':
+          description: Response handled successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResponseHandleResult'
+
+  # Campaign Optimization Agent Endpoints
+  /agents/optimizer/optimize_campaign:
+    post:
+      tags: [Campaign Optimization]
+      summary: Optimize campaign performance
+      description: Analyze and optimize a campaign's performance
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                campaign_id:
+                  type: string
+                  description: Campaign to optimize
+                  example: "camp_67890"
+              required: [campaign_id]
+      responses:
+        '200':
+          description: Campaign optimization completed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OptimizationResult'
+
+  /agents/optimizer/analyze_performance:
+    post:
+      tags: [Campaign Optimization]
+      summary: Analyze campaign performance
+      description: Get detailed performance analysis for a campaign
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                campaign_id:
+                  type: string
+                  example: "camp_67890"
+              required: [campaign_id]
+      responses:
+        '200':
+          description: Performance analysis completed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PerformanceAnalysis'
+
+  # JSON-RPC Endpoints
+  /jsonrpc:
+    post:
+      tags: [JSON-RPC]
+      summary: JSON-RPC 2.0 single request
+      description: |
+        Send a single JSON-RPC 2.0 request to any agent method.
+        
+        **Available Methods:**
+        - `triage.triage_lead` - Triage a lead
+        - `triage.classify_leads` - Batch classify leads
+        - `engagement.engage_lead` - Start engagement
+        - `engagement.send_outreach` - Send outreach message
+        - `optimizer.optimize_campaign` - Optimize campaign
+        - `system.health_check` - System health
+        - `system.agent_status` - Agent statuses
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/JSONRPCRequest'
+            examples:
+              triage_lead:
+                summary: Triage a lead
+                value:
+                  jsonrpc: "2.0"
+                  method: "triage.triage_lead"
+                  params:
+                    lead_id: "lead_12345"
+                  id: 1
+              system_health:
+                summary: System health check
+                value:
+                  jsonrpc: "2.0"
+                  method: "system.health_check"
+                  id: 1
+      responses:
+        '200':
+          description: JSON-RPC response
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/JSONRPCSuccessResponse'
+                  - $ref: '#/components/schemas/JSONRPCErrorResponse'
+
+  /jsonrpc/batch:
+    post:
+      tags: [JSON-RPC]
+      summary: JSON-RPC 2.0 batch request
+      description: Send multiple JSON-RPC requests in a single batch
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: '#/components/schemas/JSONRPCRequest'
+            example:
+              - jsonrpc: "2.0"
+                method: "triage.triage_lead"
+                params:
+                  lead_id: "lead_12345"
+                id: 1
+              - jsonrpc: "2.0"
+                method: "engagement.engage_lead"
+                params:
+                  lead_id: "lead_12345"
+                id: 2
+      responses:
+        '200':
+          description: Batch JSON-RPC response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  oneOf:
+                    - $ref: '#/components/schemas/JSONRPCSuccessResponse'
+                    - $ref: '#/components/schemas/JSONRPCErrorResponse'
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    # System Schemas
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [healthy, degraded, unhealthy]
+        timestamp:
+          type: string
+          format: date-time
+        version:
+          type: string
+        services:
+          type: object
+          properties:
+            jsonrpc_handler:
+              type: string
+              enum: [active, inactive]
+            agents:
+              type: string
+              enum: [active, degraded, inactive]
+            memory:
+              type: string
+              enum: [active, degraded, inactive]
+            transport:
+              type: string
+              enum: [active, inactive]
+
+    DetailedHealthStatus:
+      allOf:
+        - $ref: '#/components/schemas/HealthStatus'
+        - type: object
+          properties:
+            request_stats:
+              $ref: '#/components/schemas/RequestStats'
+            agents:
+              type: object
+              additionalProperties:
+                $ref: '#/components/schemas/AgentStatus'
+            uptime_seconds:
+              type: number
+
+    SystemStats:
+      type: object
+      properties:
+        request_stats:
+          $ref: '#/components/schemas/RequestStats'
+        timestamp:
+          type: string
+          format: date-time
+
+    RequestStats:
+      type: object
+      properties:
+        total_requests:
+          type: integer
+        total_bytes_in:
+          type: integer
+        total_bytes_out:
+          type: integer
+        average_response_time:
+          type: number
+        active_requests:
+          type: integer
+
+    AgentStatus:
+      type: object
+      properties:
+        agent_id:
+          type: string
+        active_conversations:
+          type: integer
+        status:
+          type: string
+          enum: [active, busy, error]
+
+    # Lead Triage Schemas
+    TriageResult:
+      type: object
+      properties:
+        lead_id:
+          type: string
+        triage_category:
+          type: string
+          enum: ["Campaign Qualified", "Cold Lead", "General Inquiry"]
+        lead_score:
+          type: number
+          minimum: 0
+          maximum: 100
+        next_action:
+          type: string
+          enum: [handoff_to_engagement, nurture_sequence, cold_outreach, monitor]
+        timestamp:
+          type: string
+          format: date-time
+      required: [lead_id, triage_category, lead_score, next_action, timestamp]
+
+    BatchTriageResult:
+      type: object
+      properties:
+        processed_count:
+          type: integer
+        results:
+          type: array
+          items:
+            oneOf:
+              - $ref: '#/components/schemas/TriageResult'
+              - $ref: '#/components/schemas/ErrorResponse'
+
+    # Engagement Schemas
+    EngagementResult:
+      type: object
+      properties:
+        lead_id:
+          type: string
+        engagement_strategy:
+          type: string
+        channel:
+          type: string
+          enum: [email, sms, social, phone]
+        outreach_result:
+          $ref: '#/components/schemas/OutreachResponse'
+        followup_scheduled:
+          type: object
+        timestamp:
+          type: string
+          format: date-time
+
+    OutreachRequest:
+      type: object
+      properties:
+        lead_id:
+          type: string
+        channel:
+          type: string
+          enum: [email, sms, social, phone]
+        template_type:
+          type: string
+          enum: [welcome_sequence, nurture_sequence, re_engagement]
+        custom_params:
+          type: object
+          additionalProperties: true
+      required: [lead_id, channel, template_type]
+
+    OutreachResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [sent, failed, scheduled]
+        interaction_id:
+          type: string
+        channel:
+          type: string
+        message:
+          type: string
+        timestamp:
+          type: string
+          format: date-time
+
+    ResponseHandleRequest:
+      type: object
+      properties:
+        lead_id:
+          type: string
+        response_data:
+          type: object
+          properties:
+            type:
+              type: string
+              enum: [open, click, reply, unsubscribe]
+            sentiment:
+              type: string
+              enum: [positive, neutral, negative]
+            intent:
+              type: string
+          required: [type]
+      required: [lead_id, response_data]
+
+    ResponseHandleResult:
+      type: object
+      properties:
+        status:
+          type: string
+        response_type:
+          type: string
+        sentiment:
+          type: string
+        next_action:
+          type: string
+
+    # Campaign Optimization Schemas
+    OptimizationResult:
+      type: object
+      properties:
+        campaign_id:
+          type: string
+        optimization_status:
+          type: string
+          enum: [completed, escalated, failed]
+        performance_analysis:
+          $ref: '#/components/schemas/PerformanceAnalysis'
+        applied_optimizations:
+          type: array
+          items:
+            type: string
+        timestamp:
+          type: string
+          format: date-time
+
+    PerformanceAnalysis:
+      type: object
+      properties:
+        campaign_id:
+          type: string
+        current_metrics:
+          $ref: '#/components/schemas/CampaignMetrics'
+        performance_assessment:
+          type: string
+          enum: [excellent, good, needs_improvement, critical]
+        identified_issues:
+          type: array
+          items:
+            type: string
+            enum: [low_click_through_rate, high_cost_per_lead, low_return_on_ad_spend, low_conversion_rate]
+        analysis_timestamp:
+          type: string
+          format: date-time
+
+    CampaignMetrics:
+      type: object
+      properties:
+        total_impressions:
+          type: integer
+        total_clicks:
+          type: integer
+        total_leads:
+          type: integer
+        total_conversions:
+          type: integer
+        total_cost:
+          type: number
+        total_revenue:
+          type: number
+        avg_ctr:
+          type: number
+        avg_cpl:
+          type: number
+        avg_roas:
+          type: number
+
+    # Handoff Schemas
+    HandoffRequest:
+      type: object
+      properties:
+        source_agent_type:
+          type: string
+          enum: [LeadTriage, Engagement, Optimizer]
+        dest_agent_type:
+          type: string
+          enum: [LeadTriage, Engagement, Optimizer, Manager]
+        lead_id:
+          type: string
+        context:
+          type: object
+          additionalProperties: true
+      required: [source_agent_type, dest_agent_type, lead_id, context]
+
+    HandoffResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [handoff_initiated, escalated]
+        dest_agent_type:
+          type: string
+        context:
+          type: object
+        timestamp:
+          type: string
+          format: date-time
+
+    # JSON-RPC Schemas
+    JSONRPCRequest:
+      type: object
+      properties:
+        jsonrpc:
+          type: string
+          enum: ["2.0"]
+        method:
+          type: string
+        params:
+          type: object
+          additionalProperties: true
+        id:
+          oneOf:
+            - type: string
+            - type: number
+            - type: null
+      required: [jsonrpc, method]
+
+    JSONRPCSuccessResponse:
+      type: object
+      properties:
+        jsonrpc:
+          type: string
+          enum: ["2.0"]
+        result:
+          type: object
+          additionalProperties: true
+        id:
+          oneOf:
+            - type: string
+            - type: number
+            - type: null
+      required: [jsonrpc, result]
+
+    JSONRPCErrorResponse:
+      type: object
+      properties:
+        jsonrpc:
+          type: string
+          enum: ["2.0"]
+        error:
+          type: object
+          properties:
+            code:
+              type: integer
+            message:
+              type: string
+            data:
+              type: object
+              additionalProperties: true
+          required: [code, message]
+        id:
+          oneOf:
+            - type: string
+            - type: number
+            - type: null
+      required: [jsonrpc, error]
+
+    # Error Schema
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: object
+          properties:
+            code:
+              type: string
+            message:
+              type: string
+            timestamp:
+              type: string
+              format: date-time
+          required: [code, message]
+      required: [error]
+
+  examples:
+    TriageLeadExample:
+      value:
+        lead_id: "lead_12345"
+        triage_category: "Campaign Qualified"
+        lead_score: 85.5
+        next_action: "handoff_to_engagement"
+        timestamp: "2025-09-01T10:00:00Z"
+
+    EngagementExample:
+      value:
+        lead_id: "lead_12345"
+        engagement_strategy: "high_value_welcome"
+        channel: "email"
+        outreach_result:
+          status: "sent"
+          interaction_id: "int_67890"
+          channel: "email"
+          message: "Welcome John! Thanks for your interest..."
+          timestamp: "2025-09-01T10:05:00Z"
+        timestamp: "2025-09-01T10:05:00Z"
